@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register | Clinic Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Clinic Management</a>
+      <div class="ms-auto d-flex gap-2">
+        <a href="login.html" class="btn btn-black btn-sm">Login</a>
+        <a href="register.html" class="btn btn-black btn-sm">Register</a>
+      </div>
+    </div>
+  </nav>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-10">
+      <div class="card shadow-lg p-4 rounded-4">
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <h3 class="mb-3 text-primary">Create your account</h3>
+            <form id="regForm" method="POST" action="dashboard.php" novalidate>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label" for="rName">Full Name</label>
+                  <input type="text" id="rName" class="form-control" placeholder="Enter your name" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="rEmail">Email</label>
+                  <input type="email" id="rEmail" class="form-control" placeholder="name@example.com" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="rPhone">Phone</label>
+                  <input type="tel" id="rPhone" class="form-control" placeholder="10 digit mobile" pattern="^[0-9]{10}$" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="rPassword">Password</label>
+                  <div class="input-group">
+                    <input type="password" id="rPassword" class="form-control" placeholder="At least 8 characters" minlength="8" required>
+                    <button class="btn btn-outline-secondary" type="button" id="togglePass">Show</button>
+                  </div>
+                  <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar" id="strengthBar" style="width: 0%"></div>
+                  </div>
+                  <div class="small text-muted" id="strengthText">Password strength</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="rConfirm">Confirm Password</label>
+                  <input type="password" id="rConfirm" class="form-control" placeholder="Re-enter password" required>
+                  <div class="form-text" id="matchText"></div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="rRole">Role</label>
+                  <select id="rRole" class="form-select" required>
+                    <option value="">-- Select Role --</option>
+                    <option value="patient">Patient</option>
+                    <option value="doctor">Doctor</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <div class="col-md-6 d-none" id="doctorFields">
+                  <label class="form-label" for="rSpecialty">Specialty</label>
+                  <input type="text" id="rSpecialty" class="form-control" placeholder="e.g., Dermatology">
+                  <div class="mt-2">
+                    <label class="form-label" for="rLicense">License No.</label>
+                    <input type="text" id="rLicense" class="form-control" placeholder="Registration/license number">
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="1" id="rTerms" required>
+                    <label class="form-check-label" for="rTerms">
+                      I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>
+                    </label>
+                  </div>
+                </div>
+                <div class="col-12 d-grid">
+                  <button type="submit" id="rSubmit" class="btn btn-primary btn-lg">Create Account</button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="col-lg-5">
+            <div class="p-3 rounded-3" style="background: linear-gradient(180deg, rgba(255,126,95,0.08), rgba(254,180,123,0.12));">
+              <h5 class="mb-2">Why create an account?</h5>
+              <ul class="small mb-3">
+                <li>Fast appointment booking</li>
+                <li>Access your medical history</li>
+                <li>Get reminders and updates</li>
+              </ul>
+              <h6 class="mb-2">Password tips</h6>
+              <ul class="small">
+                <li>Use 8+ characters</li>
+                <li>Mix letters, numbers, and symbols</li>
+                <li>Avoid common words</li>
+              </ul>
+              <div class="d-flex gap-2 mt-3">
+                <a href="login.html" class="btn btn-outline-primary w-50">Already have account</a>
+                <a href="index.html" class="btn btn-primary w-50">Back to Home</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Show/Hide password
+    (function(){
+      const btn = document.getElementById('togglePass');
+      const input = document.getElementById('rPassword');
+      btn?.addEventListener('click', ()=>{
+        const isPwd = input.type === 'password';
+        input.type = isPwd ? 'text' : 'password';
+        btn.textContent = isPwd ? 'Hide' : 'Show';
+      });
+    })();
+
+    // Password strength
+    (function(){
+      const pwd = document.getElementById('rPassword');
+      const bar = document.getElementById('strengthBar');
+      const text = document.getElementById('strengthText');
+      function score(s){
+        let n=0; if (s.length>=8) n++; if (/[A-Z]/.test(s)) n++; if (/[a-z]/.test(s)) n++; if (/\d/.test(s)) n++; if (/[^A-Za-z0-9]/.test(s)) n++; return n;
+      }
+      function update(){
+        const n = score(pwd.value);
+        const pct = Math.min(100, n*20);
+        bar.style.width = pct+'%';
+        let color = '#dc3545', label = 'Weak';
+        if (n>=3){ color = '#ffc107'; label = 'Medium'; }
+        if (n>=4){ color = '#ff7e5f'; label = 'Strong'; }
+        if (n>=5){ color = '#28a745'; label = 'Very strong'; }
+        bar.style.backgroundColor = color;
+        text.textContent = 'Strength: ' + label;
+      }
+      pwd?.addEventListener('input', update);
+      update();
+    })();
+
+    // Confirm match
+    (function(){
+      const pwd = document.getElementById('rPassword');
+      const c = document.getElementById('rConfirm');
+      const t = document.getElementById('matchText');
+      function update(){
+        if (!c.value) { t.textContent=''; return; }
+        if (c.value === pwd.value) { t.textContent = 'Passwords match'; t.className='form-text text-success'; }
+        else { t.textContent = 'Passwords do not match'; t.className='form-text text-danger'; }
+      }
+      pwd?.addEventListener('input', update);
+      c?.addEventListener('input', update);
+    })();
+
+    // Role specific fields
+    (function(){
+      const sel = document.getElementById('rRole');
+      const box = document.getElementById('doctorFields');
+      function update(){ box.classList.toggle('d-none', sel.value !== 'doctor'); }
+      sel?.addEventListener('change', update);
+      update();
+    })();
+
+    // Mock submit: store minimal user in localStorage and show toast
+    (function(){
+      const form = document.getElementById('regForm');
+      form?.addEventListener('submit', (e)=>{
+        if (!form.checkValidity()) { e.preventDefault(); e.stopPropagation(); form.reportValidity(); return; }
+        e.preventDefault();
+        const user = {
+          name: document.getElementById('rName').value.trim(),
+          email: document.getElementById('rEmail').value.trim(),
+          phone: document.getElementById('rPhone').value.trim(),
+          role: document.getElementById('rRole').value
+        };
+        try { localStorage.setItem('lastRegisteredUser', JSON.stringify(user)); } catch {}
+        const toastEl = document.createElement('div');
+        toastEl.className = 'toast align-items-center text-bg-primary border-0 position-fixed bottom-0 end-0 m-3';
+        toastEl.setAttribute('role','alert');
+        toastEl.innerHTML = '<div class="d-flex"><div class="toast-body">Registration submitted!</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>';
+        document.body.appendChild(toastEl);
+        const toast = new bootstrap.Toast(toastEl, { delay: 2000 });
+        toast.show();
+        toastEl.addEventListener('hidden.bs.toast', ()=> toastEl.remove());
+        form.reset();
+      });
+    })();
+  </script>
+
+</body>
+</html>

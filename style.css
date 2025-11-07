@@ -1,0 +1,179 @@
+/* Global Styles */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+  color: #333;
+}
+
+/* Sunset theme overrides for Bootstrap */
+:root {
+  --bs-primary: #ff7e5f; /* sunset coral */
+  --bs-primary-rgb: 255, 126, 95;
+  --bs-primary-text-emphasis: #7f3f2f;
+  --bs-primary-bg-subtle: #ffe0d6;
+  --bs-primary-border-subtle: #ffc2ad;
+  --bs-link-color: #ff7e5f;
+  --bs-link-hover-color: #feb47b;
+}
+
+/* Navbar */
+.navbar {
+  padding: 15px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+.navbar.bg-primary {
+  background: linear-gradient(90deg, #ff7e5f 0%, #feb47b 100%) !important; /* sunset */
+}
+.navbar .navbar-brand,
+.navbar .nav-link,
+.navbar .navbar-toggler {
+  color: #ffffff !important;
+}
+.navbar-brand {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}
+.navbar .nav-link {
+  font-weight: 700;
+  position: relative;
+  transition: color .2s ease;
+}
+.navbar .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0;
+  height: 2px;
+  background: rgba(255,255,255,0.9);
+  transition: width .25s ease;
+}
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+  color: #ffffff !important;
+}
+.navbar .nav-link:hover::after,
+.navbar .nav-link:focus::after,
+.navbar .nav-item .nav-link.active::after {
+  width: 100%;
+}
+.navbar .navbar-toggler {
+  border-color: rgba(255,255,255,0.65);
+}
+.navbar .navbar-toggler:focus {
+  box-shadow: 0 0 0 .15rem rgba(255,255,255,0.35);
+}
+
+/* Hero Section */
+.hero {
+  height: 80vh;
+  background: linear-gradient(rgba(165, 40, 40, 0.6), rgba(198, 97, 97, 0.6)),
+              url('https://thelocaldoctor.com.au/wp-content/uploads/2021/04/doctor-slider-900.jpg') center/cover no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.hero h1 {
+  font-size: 3rem;
+}
+.hero p {
+  font-size: 1.2rem;
+  margin-top: 10px;
+}
+.hero .btn {
+  font-weight: bold;
+}
+
+/* Feature Boxes */
+.feature-box {
+  border-radius: 15px;
+  background: #fff;
+  transition: 0.3s;
+}
+.feature-box:hover {
+  transform: translateY(-8px);
+  box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Section enter animation */
+.section-animate {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+.section-animate.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Form card and inputs */
+.form-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.9), #fff);
+  border: 1px solid rgba(255, 126, 95, 0.25);
+}
+.form-control:focus, .form-select:focus {
+  border-color: rgba(255, 126, 95, 0.6);
+  box-shadow: 0 0 0 .2rem rgba(255, 126, 95, .2);
+}
+
+/* Floating badge animation */
+.floating {
+  animation: floatY 4s ease-in-out infinite;
+}
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Footer */
+.app-footer {
+  background: #000000;
+  color: #ffffff;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.app-footer .text-muted { color: rgba(255,255,255,0.75) !important; }
+.app-footer hr { border-color: rgba(255,255,255,0.12); }
+.footer-links a {
+  color: #ffffff;
+  text-decoration: none;
+}
+.footer-links a:hover {
+  color: #e9ecef;
+  text-decoration: underline;
+}
+
+/* Cards in Dashboard */
+.card {
+  border-radius: 15px;
+  transition: 0.3s;
+}
+.card:hover {
+  transform: scale(1.05);
+}
+
+/* Buttons */
+.btn {
+  border-radius: 8px;
+}
+
+/* Black button utility */
+.btn-black {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+.btn-black:hover,
+.btn-black:focus {
+  background-color: #111111;
+  color: #ffffff;
+  border-color: #111111;
+}
+
+/* Tables */
+table {
+  border-radius: 10px;
+  overflow: hidden;
+}

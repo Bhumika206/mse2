@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | Clinic Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" href="#">Clinic Dashboard</a>
+    <div class="d-flex gap-2">
+      <a href="index.html" class="btn btn-light btn-sm">Home</a>
+      <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#quickAppointmentModal">Quick Appointment</button>
+      <a href="index.html" class="btn btn-light btn-sm">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <!-- KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card shadow-sm p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="text-muted small">Today's Appointments</div>
+            <div class="fs-3 fw-bold" id="kpiToday">0</div>
+          </div>
+          <span class="badge bg-primary-subtle text-primary">Today</span>
+        </div>
+        <div class="small text-muted" id="kpiTodayDelta">+0 vs avg</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card shadow-sm p-3 h-100">
+        <div class="text-muted small">Active Patients</div>
+        <div class="fs-3 fw-bold" id="kpiPatients">0</div>
+        <div class="small text-muted">Last 30 days</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card shadow-sm p-3 h-100">
+        <div class="text-muted small">Monthly Revenue</div>
+        <div class="fs-3 fw-bold" id="kpiRevenue">₹0</div>
+        <div class="small text-muted">This month</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card shadow-sm p-3 h-100">
+        <div class="text-muted small">Satisfaction</div>
+        <div class="fs-3 fw-bold" id="kpiSatisfaction">0%</div>
+        <div class="small text-muted">Survey</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts and Actions -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card shadow-sm p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">Appointments Trend</h5>
+          <div class="btn-group btn-group-sm" role="group">
+            <button class="btn btn-outline-primary active" data-range="7">7d</button>
+            <button class="btn btn-outline-primary" data-range="30">30d</button>
+            <button class="btn btn-outline-primary" data-range="90">90d</button>
+          </div>
+        </div>
+        <canvas id="trendChart" height="120"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card shadow-sm p-3 h-100">
+        <h5>Departments Mix</h5>
+        <canvas id="deptChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Appointments & Recent Activity -->
+  <div class="row g-4 mt-1">
+    <div class="col-lg-8">
+      <div class="card shadow-sm p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Upcoming Appointments</h5>
+          <a href="appointment.html" class="btn btn-primary btn-sm">New Appointment</a>
+        </div>
+        <div class="table-responsive mt-3">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Date</th>
+                <th>Department</th>
+                <th>Phone</th>
+              </tr>
+            </thead>
+            <tbody id="upcomingTable">
+              <tr><td colspan="4" class="text-center text-muted">No upcoming appointments</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card shadow-sm p-3 h-100">
+        <h5>Recent Activity</h5>
+        <ul class="list-group list-group-flush" id="activityList">
+          <li class="list-group-item">Welcome to your dashboard</li>
+        </ul>
+        <div class="d-grid mt-3">
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#quickAppointmentModal">Quick Appointment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Appointment Modal -->
+<div class="modal fade" id="quickAppointmentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Quick Appointment</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="modalAppointmentForm">
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="mFullName" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="mEmail" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="tel" class="form-control" id="mPhone" pattern="^[0-9]{10}$" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Date</label>
+              <input type="date" class="form-control" id="mDate" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Department</label>
+              <select class="form-select" id="mDepartment" required>
+                <option value="" disabled selected>Select department</option>
+                <option>General Medicine</option>
+                <option>Dental</option>
+                <option>Orthopedics</option>
+                <option>Pediatrics</option>
+                <option>Dermatology</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modalSubmit">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+ <!-- Footer -->
+  <footer class="app-footer pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+          <h5 class="fw-bold text-primary">Clinic Management</h5>
+          <p class="text-muted mb-3">Simple tools to run your clinic smoothly.</p>
+          <div class="d-flex gap-2">
+            <span class="badge rounded-pill bg-primary-subtle text-primary">Appointments</span>
+            <span class="badge rounded-pill bg-primary-subtle text-primary">Records</span>
+            <span class="badge rounded-pill bg-primary-subtle text-primary">Analytics</span>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="fw-semibold mb-3">Quick Links</h6>
+          <ul class="list-unstyled small footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="appointment.html">Appointments</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="aboutus.html">About Us</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-3">
+          <h6 class="fw-semibold mb-3">Contact</h6>
+          <ul class="list-unstyled small text-muted">
+            <li>📍 123 Health Street, City</li>
+            <li>📞 +91 98765 43210</li>
+            <li>✉️ support@clinic.example</li>
+          </ul>
+        </div>
+        <div class="col-12 col-lg-3">
+          <h6 class="fw-semibold mb-3">Stay Updated</h6>
+          <form class="d-flex gap-2" onsubmit="event.preventDefault(); footerSubscribe();">
+            <input type="email" id="newsletterEmail" class="form-control" placeholder="Email address" required>
+            <button class="btn btn-primary" type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <hr class="my-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-muted">
+        <div>© <span id="year"></span> Clinic Management. All rights reserved.</div>
+        <div class="d-flex gap-3 mt-2 mt-md-0 footer-links">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Support</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  // KPI mock data
+  function numberWithCommas(x){return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');}
+  const kpi = { today: 8, patients: 1240, revenue: 325000, satisfaction: 94 };
+  document.getElementById('kpiToday').textContent = kpi.today;
+  document.getElementById('kpiPatients').textContent = numberWithCommas(kpi.patients);
+  document.getElementById('kpiRevenue').textContent = '₹' + numberWithCommas(kpi.revenue);
+  document.getElementById('kpiSatisfaction').textContent = kpi.satisfaction + '%';
+  document.getElementById('kpiTodayDelta').textContent = '+2 vs avg';
+
+  // Charts
+  const trendCtx = document.getElementById('trendChart');
+  const deptCtx = document.getElementById('deptChart');
+  const gradient = trendCtx.getContext('2d').createLinearGradient(0,0,0,200);
+  gradient.addColorStop(0, 'rgba(255,126,95,0.35)');
+  gradient.addColorStop(1, 'rgba(254,180,123,0.05)');
+
+  let trendChart = new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: Array.from({length: 7}, (_,i) => `D${i+1}`),
+      datasets: [{
+        label: 'Appointments',
+        data: [6,7,5,9,8,10,7],
+        fill: true,
+        backgroundColor: gradient,
+        borderColor: '#ff7e5f',
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 2 } } }
+    }
+  });
+
+  new Chart(deptCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['General', 'Dental', 'Ortho', 'Pediatrics', 'Derm'],
+      datasets: [{
+        data: [35, 20, 15, 18, 12],
+        backgroundColor: ['#ff7e5f','#feb47b','#ffd09b','#ffc3a0','#ff9a76']
+      }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Range buttons
+  document.querySelectorAll('[data-range]')?.forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-range]').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const n = parseInt(btn.getAttribute('data-range'));
+      const labels = Array.from({length: n}, (_,i) => `D${i+1}`);
+      const series = Array.from({length: n}, () => Math.floor(4 + Math.random()*8));
+      trendChart.data.labels = labels;
+      trendChart.data.datasets[0].data = series;
+      trendChart.update();
+    });
+  });
+
+  // Upcoming appointments from localStorage
+  function loadUpcoming(){
+    const tbody = document.getElementById('upcomingTable');
+    if (!tbody) return;
+    let items = [];
+    try { items = JSON.parse(localStorage.getItem('appointments')||'[]'); } catch {}
+    items = items.filter(a=>a.date).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,6);
+    if (items.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No upcoming appointments</td></tr>';
+      return;
+    }
+    tbody.innerHTML = items.map(a=>`
+      <tr>
+        <td>${a.fullName||'-'}</td>
+        <td>${a.date}</td>
+        <td>${a.department||'-'}</td>
+        <td>${a.phone||'-'}</td>
+      </tr>`).join('');
+  }
+  loadUpcoming();
+
+  // Quick appointment modal logic
+  (function(){
+    const mDate = document.getElementById('mDate');
+    if (mDate){
+      const t=new Date();const yyyy=t.getFullYear();const mm=String(t.getMonth()+1).padStart(2,'0');const dd=String(t.getDate()).padStart(2,'0');
+      mDate.min = `${yyyy}-${mm}-${dd}`;
+    }
+    const submit = document.getElementById('modalSubmit');
+    submit?.addEventListener('click', ()=>{
+      const payload = {
+        fullName: document.getElementById('mFullName').value.trim(),
+        email: document.getElementById('mEmail').value.trim(),
+        phone: document.getElementById('mPhone').value.trim(),
+        date: document.getElementById('mDate').value,
+        department: document.getElementById('mDepartment').value
+      };
+      if (!payload.fullName || !payload.email || !payload.phone || !payload.date || !payload.department) return;
+      try {
+        const appointments = JSON.parse(localStorage.getItem('appointments')||'[]');
+        appointments.push(payload);
+        localStorage.setItem('appointments', JSON.stringify(appointments));
+      } catch {}
+      loadUpcoming();
+      const toastEl = document.createElement('div');
+      toastEl.className = 'toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-3';
+      toastEl.setAttribute('role','alert');
+      toastEl.innerHTML = '<div class="d-flex"><div class="toast-body">Appointment saved!</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>';
+      document.body.appendChild(toastEl);
+      const toast = new bootstrap.Toast(toastEl, { delay: 2000 });
+      toast.show();
+      toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+      document.getElementById('modalAppointmentForm').reset();
+      const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('quickAppointmentModal'));
+      modal.hide();
+    });
+  })();
+</script>
+
+</body>
+</html>
